@@ -3,8 +3,10 @@ import SwiftUI
 struct SessionRow: View {
     let summary: SessionSummary
     @AppStorage("speedUnit") private var unitRaw = SpeedUnit.kmh.rawValue
+    @AppStorage("weightUnit") private var weightUnitRaw = WeightUnit.kg.rawValue
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .kmh }
+    private var weightUnit: WeightUnit { WeightUnit(rawValue: weightUnitRaw) ?? .kg }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -67,7 +69,13 @@ struct SessionRow: View {
                 parts.append("\(Format.percent(s.runShare)) running")
                 parts.append(String(format: "%.2f %@", unit.fromKmh(s.distanceKm), unit.distanceLabel))
             }
-        default:
+        case .lift:
+            if summary.session.endedAt == nil { parts.append("In progress") }
+            let volumeKg = summary.sets.reduce(0.0) { $0 + Double($1.reps) * $1.weightKg }
+            parts.append("\(summary.exerciseCount) exercises")
+            parts.append("\(summary.sets.count) sets")
+            parts.append("\(weightUnit.display(volumeKg)) \(weightUnit.label)")
+        case .other:
             break
         }
         if let knee = summary.knee { parts.append("Knee \(knee.score)/10") }

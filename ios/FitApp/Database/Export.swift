@@ -10,6 +10,8 @@ struct ExportBundle: Encodable {
     var climbSessions: [ClimbSession]
     var runIntervals: [RunInterval]
     var kneeRatings: [KneeRating]
+    var exercises: [Exercise]
+    var liftSets: [LiftSet]
 }
 
 extension AppDatabase {
@@ -17,12 +19,14 @@ extension AppDatabase {
         let bundle = try writer.read { db in
             ExportBundle(
                 exportedAt: Date(),
-                schemaVersion: "001_init",
+                schemaVersion: "002_lifting",
                 deviceId: DeviceID.current,
                 sessions: try WorkoutSession.fetchAll(db),
                 climbSessions: try ClimbSession.fetchAll(db),
                 runIntervals: try RunInterval.fetchAll(db),
-                kneeRatings: try KneeRating.fetchAll(db))
+                kneeRatings: try KneeRating.fetchAll(db),
+                exercises: try Exercise.fetchAll(db),
+                liftSets: try LiftSet.fetchAll(db))
         }
 
         let encoder = JSONEncoder()

@@ -3,6 +3,7 @@
 SwiftUI logger that works fully offline. Data lives in a local SQLite database (GRDB) using the shared schema in `../schema/`.
 
 Version 0.1 logs:
+- **Lifting, live:** pick exercises (20 seeded, with knee load tags, or add your own), log each set's reps and weight as you go; every set is saved immediately, so closing the app mid-workout loses nothing ("Resume lift"). Pre-filled from your last session. Finish with a knee rating and notes. kg or lb.
 - **Climbing sessions:** start/end, 1–10 "how strong did you feel" rating, knee rating, comments
 - **Treadmill runs:** walk minutes + speed, run minutes + speed, number of loops, knee rating, notes. Shows total time, % running, distance and paces. Pre-filled from your last run.
 - Swipe to delete (soft delete), and **Export** (top right) writes every table to a JSON file you can save to Files / iCloud Drive.

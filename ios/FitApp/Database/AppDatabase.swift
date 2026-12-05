@@ -40,7 +40,7 @@ final class AppDatabase {
     // MARK: Migrations
 
     /// Migration names match the SQL files in schema/, in order.
-    private static let migrationNames = ["001_init"]
+    private static let migrationNames = ["001_init", "002_lifting"]
 
     private static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
@@ -118,7 +118,7 @@ extension AppDatabase {
         let now = Date()
         let device = DeviceID.current
         try writer.write { db in
-            for table in ["climb_sessions", "run_intervals", "knee_ratings"] {
+            for table in ["climb_sessions", "run_intervals", "knee_ratings", "lift_sets"] {
                 try db.execute(
                     sql: "UPDATE \(table) SET deleted = 1, updated_at = ?, device_id = ? WHERE session_id = ?",
                     arguments: [now, device, id])
@@ -149,6 +149,9 @@ extension AppDatabase {
                 .order(Column("block_order")).fetchAll(db)
             let knees = try KneeRating.filter(notDeleted && inSessions)
                 .order(Column("rated_at")).fetchAll(db)
+            let sets = try LiftSet.filter(notDeleted && inSessions)
+                .order(Column("performed_at")).fetchAll(db)
+            let setsBySession = Dictionary(grouping: sets, by: \.sessionId)
 
             let climbBySession = Dictionary(climbs.map { ($0.sessionId, $0) }, uniquingKeysWith: { _, last in last })
             let intervalsBySession = Dictionary(grouping: intervals, by: \.sessionId)
@@ -162,6 +165,8 @@ extension AppDatabase {
                     session: session,
                     climb: climbBySession[session.id],
                     intervals: intervalsBySession[session.id] ?? [],
+                    sets: setsBySession[session.id] ?? [],
+                    exerciseCount: Set((setsBySession[session.id] ?? []).map(\.exerciseId)).count,
                     knee: kneeBySession[session.id])
             }
         }

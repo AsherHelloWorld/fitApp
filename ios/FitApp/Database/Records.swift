@@ -83,7 +83,51 @@ struct SessionSummary: Identifiable, Hashable {
     var session: WorkoutSession
     var climb: ClimbSession?
     var intervals: [RunInterval]
+    var sets: [LiftSet] = []
+    var exerciseCount: Int = 0
     var knee: KneeRating?
 
     var id: String { session.id }
+}
+
+enum KneeLoad: String, Codable, CaseIterable, Identifiable {
+    case none, low, high, unknown
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .none: return "None"
+        case .low: return "Low"
+        case .high: return "High"
+        case .unknown: return "Not sure"
+        }
+    }
+}
+
+struct Exercise: SnakeCaseRecord, Identifiable, Hashable {
+    static let databaseTableName = "exercises"
+
+    var id: String
+    var name: String
+    var kneeLoad: KneeLoad
+    var deviceId: String
+    var createdAt: Date
+    var updatedAt: Date
+    var deleted: Bool
+}
+
+struct LiftSet: SnakeCaseRecord, Identifiable, Hashable {
+    static let databaseTableName = "lift_sets"
+
+    var id: String
+    var sessionId: String
+    var exerciseId: String
+    var setNumber: Int
+    var reps: Int
+    var weightKg: Double
+    var rpe: Double?
+    var performedAt: Date
+    var deviceId: String
+    var createdAt: Date
+    var updatedAt: Date
+    var deleted: Bool
 }

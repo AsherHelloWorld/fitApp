@@ -10,6 +10,8 @@ struct ContentView: View {
 
     @State private var sessions: [SessionSummary] = []
     @State private var openForm: SheetForm?
+    @State private var liftSession: WorkoutSession?
+    @State private var hasOpenLift = false
     @State private var exportFile: ExportFile?
     @State private var errorMessage: String?
 
@@ -18,8 +20,9 @@ struct ContentView: View {
             List {
                 Section {
                     HStack(spacing: 12) {
-                        logButton("Log climb", systemImage: "figure.climbing") { openForm = .climb }
-                        logButton("Log run", systemImage: "figure.run") { openForm = .run }
+                        logButton(hasOpenLift ? "Resume lift" : "Lift", systemImage: "dumbbell") { openLift() }
+                        logButton("Climb", systemImage: "figure.climbing") { openForm = .climb }
+                        logButton("Run", systemImage: "figure.run") { openForm = .run }
                     }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -49,6 +52,9 @@ struct ContentView: View {
                 case .run: RunFormView(db: db)
                 }
             }
+            .fullScreenCover(item: $liftSession, onDismiss: reload) { session in
+                LiftSessionView(db: db, session: session)
+            }
             .sheet(item: $exportFile) { file in
                 ShareSheet(url: file.url)
             }
@@ -64,16 +70,27 @@ struct ContentView: View {
 
     private func logButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 56)
+            VStack(spacing: 6) {
+                Image(systemName: systemImage).font(.title2)
+                Text(title).font(.subheadline.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity, minHeight: 64)
         }
         .buttonStyle(.borderedProminent)
+    }
+
+    private func openLift() {
+        do {
+            liftSession = try db.openLiftSession() ?? db.startLiftSession()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func reload() {
         do {
             sessions = try db.recentSessions()
+            hasOpenLift = try db.openLiftSession() != nil
         } catch {
             errorMessage = error.localizedDescription
         }

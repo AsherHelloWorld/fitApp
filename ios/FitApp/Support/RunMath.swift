@@ -59,3 +59,22 @@ enum Format {
         String(format: "%.0f%%", share * 100)
     }
 }
+
+enum WeightUnit: String, CaseIterable, Identifiable {
+    case kg
+    case lb
+
+    var id: String { rawValue }
+    var label: String { rawValue }
+
+    private static let lbPerKg = 2.2046226218
+
+    func toKg(_ value: Double) -> Double { self == .kg ? value : value / Self.lbPerKg }
+    func fromKg(_ kg: Double) -> Double { self == .kg ? kg : kg * Self.lbPerKg }
+
+    /// Display value rounded to the nearest 0.5 so 60 kg doesn't show as 132.27 lb.
+    func display(_ kg: Double) -> String {
+        let value = (fromKg(kg) * 2).rounded() / 2
+        return value == value.rounded() ? String(format: "%.0f", value) : String(format: "%.1f", value)
+    }
+}

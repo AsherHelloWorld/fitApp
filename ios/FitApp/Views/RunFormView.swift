@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Treadmill walk/run loops, entered after the session. Pre-filled from the last run.
 struct RunFormView: View {
@@ -149,9 +148,5 @@ struct RunFormView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-
-    private func hideKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
