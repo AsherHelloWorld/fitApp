@@ -1,0 +1,30 @@
+# FitApp (iPhone)
+
+SwiftUI logger that works fully offline. Data lives in a local SQLite database (GRDB) using the shared schema in `../schema/`.
+
+Version 0.1 logs:
+- **Lifting, live:** pick exercises (20 seeded, with knee load tags, or add your own), log each set's reps and weight as you go; every set is saved immediately, so closing the app mid-workout loses nothing ("Resume lift"). Pre-filled from your last session. Finish with a knee rating and notes. kg or lb.
+- **Climbing sessions:** start/end, 1–10 "how strong did you feel" rating, knee rating, comments
+- **Treadmill runs:** walk minutes + speed, run minutes + speed, number of loops, knee rating, notes. Shows total time, % running, distance and paces. Pre-filled from your last run.
+- Swipe to delete (soft delete), and **Export** (top right) writes every table to a JSON file you can save to Files / iCloud Drive.
+
+## Build and install (free Apple ID, no paid account)
+
+Needs a Mac with Xcode 16 or newer.
+
+```sh
+brew install xcodegen      # once
+cd ios
+xcodegen                   # generates FitApp.xcodeproj from project.yml
+open FitApp.xcodeproj
+```
+
+In Xcode:
+1. Xcode › Settings › Accounts: add your Apple ID.
+2. Select the **FitApp** target › Signing & Capabilities › Team: pick your Personal Team. If the bundle id is taken, change `com.asherhelloworld.fitapp` to something unique.
+3. Plug in your iPhone, pick it as the run destination, press **Run** (⌘R).
+4. First time only, on the iPhone: Settings › General › VPN & Device Management › trust your developer certificate. Developer Mode may also need enabling (Settings › Privacy & Security › Developer Mode).
+
+Free builds expire after 7 days. Connect the phone and press Run again to renew; the app's data is kept. Deleting the app deletes its data, so export first.
+
+Re-run `xcodegen` after pulling changes that add or remove files.
