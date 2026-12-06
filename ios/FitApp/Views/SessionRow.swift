@@ -78,7 +78,7 @@ struct SessionRow: View {
         case .other:
             break
         }
-        if let knee = summary.knee { parts.append("Knee \(knee.score)/10") }
+        if let knee = summary.knee { parts.append("Knee pain \(knee.pain)/10") }
         return parts.joined(separator: " · ")
     }
 

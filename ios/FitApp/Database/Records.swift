@@ -71,7 +71,7 @@ struct KneeRating: SnakeCaseRecord, Identifiable, Hashable {
     var id: String
     var sessionId: String?
     var ratedAt: Date
-    var score: Int
+    var pain: Int   // 1 = pain-free, 10 = extremely painful
     var context: String
     var deviceId: String
     var createdAt: Date

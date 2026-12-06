@@ -18,7 +18,7 @@ struct FinishLiftView: View {
                     Text(summaryText)
                 }
                 Section {
-                    RatingPicker(title: "Knee", lowLabel: "bad", highLabel: "pain-free", value: $knee)
+                    RatingPicker(title: "Knee pain", lowLabel: "pain-free", highLabel: "extreme pain", value: $knee)
                 }
                 Section("Notes") {
                     TextField("Optional", text: $notes, axis: .vertical)

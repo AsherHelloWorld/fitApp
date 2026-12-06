@@ -40,7 +40,7 @@ final class AppDatabase {
     // MARK: Migrations
 
     /// Migration names match the SQL files in schema/, in order.
-    private static let migrationNames = ["001_init", "002_lifting", "003_routines"]
+    private static let migrationNames = ["001_init", "002_lifting", "003_routines", "004_knee_pain_scale"]
 
     private static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
@@ -76,7 +76,7 @@ extension AppDatabase {
             comments: trimmed.isEmpty ? nil : trimmed,
             deviceId: device, createdAt: now, updatedAt: now, deleted: false)
         let knee = KneeRating(
-            id: newID(), sessionId: session.id, ratedAt: now, score: kneeScore,
+            id: newID(), sessionId: session.id, ratedAt: now, pain: kneeScore,
             context: "end_of_session", deviceId: device, createdAt: now, updatedAt: now, deleted: false)
 
         try writer.write { db in
@@ -103,7 +103,7 @@ extension AppDatabase {
             runSeconds: runSeconds, runSpeedKmh: runSpeedKmh, loops: loops,
             deviceId: device, createdAt: now, updatedAt: now, deleted: false)
         let knee = KneeRating(
-            id: newID(), sessionId: session.id, ratedAt: now, score: kneeScore,
+            id: newID(), sessionId: session.id, ratedAt: now, pain: kneeScore,
             context: "end_of_session", deviceId: device, createdAt: now, updatedAt: now, deleted: false)
 
         try writer.write { db in
