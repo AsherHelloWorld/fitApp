@@ -257,7 +257,12 @@ extension AppDatabase {
         let seed = try JSONDecoder().decode(RoutineSeed.self, from: Data(contentsOf: url))
         let applied = UserDefaults.standard.integer(forKey: Self.seedVersionKey)
         guard seed.version > applied else { return }
+        try applyRoutineSeed(seed)
+        UserDefaults.standard.set(seed.version, forKey: Self.seedVersionKey)
+    }
 
+    /// Applies a seed unconditionally (idempotent: re-applying replaces each routine's exercise list).
+    func applyRoutineSeed(_ seed: RoutineSeed) throws {
         let now = Date()
         let device = DeviceID.current
         try writer.write { db in
@@ -299,6 +304,5 @@ extension AppDatabase {
                 }
             }
         }
-        UserDefaults.standard.set(seed.version, forKey: Self.seedVersionKey)
     }
 }
