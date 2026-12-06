@@ -31,6 +31,9 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+        # Your Apple team id, read from the environment so it survives `xcodegen` and stays out of git.
+        # Set once: echo 'export FITAPP_TEAM_ID=YOURTEAMID' >> ~/.zshrc
+        DEVELOPMENT_TEAM: ${FITAPP_TEAM_ID}
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: FitApp
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
