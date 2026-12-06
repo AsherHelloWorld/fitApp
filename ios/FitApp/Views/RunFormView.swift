@@ -65,7 +65,7 @@ struct RunFormView: View {
                 }
 
                 Section {
-                    RatingPicker(title: "Knee pain", lowLabel: "pain-free", highLabel: "extreme pain", value: $knee)
+                    RatingPicker(scale: .kneePain, value: $knee)
                 }
 
                 Section("Notes") {
