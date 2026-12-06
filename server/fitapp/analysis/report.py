@@ -8,12 +8,14 @@ import pandas as pd
 
 from . import correlate, frames, knee, load
 
+MAX_SHOWN = 15
 LABELS = {
     "sleep_hours": "sleep hours", "sleep_quality": "sleep quality", "study_minutes": "study minutes",
     "climb_rating": "climb rating", "knee_pain_run": "knee pain (runs)", "knee_pain_lift": "knee pain (lifts)",
     "knee_pain_climb": "knee pain (climbs)", "prev_minutes_lift": "lifting minutes the day before",
     "prev_minutes_run": "running minutes the day before", "prev_minutes_climb": "climbing minutes the day before",
-    "prev_run_km": "run km the day before", "prev_lift_volume_kg": "lift volume the day before",
+    "prev_run_km": "run km the day before", "prev_day_strain": "Whoop strain the day before",
+    "recovery_score": "Whoop recovery", "hrv_rmssd_milli": "HRV", "sleep_performance": "Whoop sleep performance", "prev_lift_volume_kg": "lift volume the day before",
 }
 
 
@@ -36,7 +38,7 @@ def _records(df: pd.DataFrame) -> list[dict]:
     return [{k: clean(v) for k, v in row.items()} for row in df.to_dict(orient="records")]
 
 
-def build_report(conn: sqlite3.Connection, q_threshold: float = 0.1) -> dict:
+def build_report(conn: sqlite3.Connection, q_threshold: float = 0.05) -> dict:
     sessions = frames.sessions(conn)
     sets = frames.lift_sets(conn)
     daily = frames.daily(conn)
@@ -96,6 +98,9 @@ def format_text(r: dict) -> str:
         if row["p_value"] is not None and row["p_value"] < 0.05:
             lines.append(f"  {row['type']} knee pain is {row['difference']:+.1f} within 48 h of knee-heavy lifting "
                          f"({_fmt(row['mean_after'])} vs {_fmt(row['mean_other'])}, p={row['p_value']:.3f})")
-    lines += ["", f"Associations (q <= 0.1 after testing {r['tested_pairs']} pairs; correlation, not causation):"]
-    lines += [f"  - {describe_finding(f)}" for f in r["findings"]] or ["  none yet; more days of data will help"]
+    lines += ["", f"Associations (q <= 0.05 after testing {r['tested_pairs']} pairs; correlation, not causation):"]
+    shown = r["findings"][:MAX_SHOWN]
+    lines += [f"  - {describe_finding(f)}" for f in shown] or ["  none yet; more days of data will help"]
+    if len(r["findings"]) > MAX_SHOWN:
+        lines.append(f"  ... and {len(r['findings']) - MAX_SHOWN} more (fitapp report --json)")
     return "\n".join(lines)

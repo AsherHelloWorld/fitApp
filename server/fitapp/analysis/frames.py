@@ -29,6 +29,49 @@ def local_date(ts_utc: pd.Series, tz: pd.Series) -> pd.Series:
     return pd.Series(pd.to_datetime(out), index=ts_utc.index, dtype="datetime64[ns]")
 
 
+def offset_date(ts_utc: pd.Series, offsets: pd.Series) -> pd.Series:
+    """Local date from a UTC timestamp and a fixed offset such as '-08:00' (how Whoop reports time)."""
+    out = []
+    for t, off in zip(ts_utc, offsets):
+        if pd.isna(t):
+            out.append(None)
+            continue
+        minutes = 0
+        if isinstance(off, str) and len(off) >= 6 and off[0] in "+-":
+            minutes = (int(off[1:3]) * 60 + int(off[4:6])) * (1 if off[0] == "+" else -1)
+        out.append((t + pd.Timedelta(minutes=minutes)).date())
+    return pd.Series(pd.to_datetime(out), index=ts_utc.index, dtype="datetime64[ns]")
+
+
+def whoop_daily(conn: sqlite3.Connection) -> pd.DataFrame:
+    """Whoop per local day: recovery, HRV, resting HR (keyed by the morning they were measured),
+    the main sleep (not naps) ending that day, and the strain of the cycle that started that day."""
+    parts = []
+    rec = read(conn, """
+        SELECT r.recovery_score, r.hrv_rmssd_milli, r.resting_heart_rate, s.end_at, s.timezone_offset
+        FROM whoop_recoveries r JOIN whoop_sleeps s ON s.id = r.sleep_id
+        WHERE r.deleted = 0 AND s.deleted = 0 AND r.score_state = 'SCORED'
+          AND coalesce(r.user_calibrating, 0) = 0""")
+    if not rec.empty:
+        rec["date"] = offset_date(utc(rec["end_at"]), rec["timezone_offset"])
+        parts.append(rec.groupby("date")[["recovery_score", "hrv_rmssd_milli", "resting_heart_rate"]].mean())
+    sl = read(conn, """
+        SELECT end_at, timezone_offset, in_bed_milli, awake_milli, performance_percentage
+        FROM whoop_sleeps WHERE deleted = 0 AND nap = 0 AND score_state = 'SCORED'""")
+    if not sl.empty:
+        sl["date"] = offset_date(utc(sl["end_at"]), sl["timezone_offset"])
+        sl["whoop_sleep_hours"] = (sl["in_bed_milli"] - sl["awake_milli"].fillna(0)) / 3_600_000
+        parts.append(sl.groupby("date").agg(whoop_sleep_hours=("whoop_sleep_hours", "sum"),
+                                            sleep_performance=("performance_percentage", "mean")))
+    cyc = read(conn, "SELECT start_at, timezone_offset, strain FROM whoop_cycles "
+                     "WHERE deleted = 0 AND score_state = 'SCORED'")
+    if not cyc.empty:
+        # A cycle starts when you fall asleep, so its strain belongs to the following waking day.
+        cyc["date"] = offset_date(utc(cyc["start_at"]) + pd.Timedelta(hours=12), cyc["timezone_offset"])
+        parts.append(cyc.groupby("date").agg(day_strain=("strain", "max")))
+    return pd.concat(parts, axis=1, sort=True) if parts else pd.DataFrame()
+
+
 def sessions(conn: sqlite3.Connection) -> pd.DataFrame:
     """One row per live session with its type-specific measures.
 
@@ -101,7 +144,8 @@ def epley(weight_kg, reps):
 def daily(conn: sqlite3.Connection) -> pd.DataFrame:
     """One row per local day from the first to the last day with any data.
 
-    Sleep counts toward the day you woke up. Check-in ratings are the day's mean. `factor_*`
+    Sleep counts toward the day you woke up (Whoop's measured sleep replaces the manual log when
+    present; the manual value stays in `manual_sleep_hours`). Check-in ratings are the day's mean. `factor_*`
     columns are 1 when a check-in that day ticked that factor, else 0. Training columns hold that
     day's minutes, run km, lift volume, climb rating and knee pain per activity type.
     """
@@ -151,9 +195,13 @@ def daily(conn: sqlite3.Connection) -> pd.DataFrame:
             parts.append(knee.pivot_table(index="date", columns="type", values="knee_pain", aggfunc="mean")
                          .add_prefix("knee_pain_"))
 
+    whoop = whoop_daily(conn)
+    if not whoop.empty:
+        parts.append(whoop)
+
     if not parts:
         return pd.DataFrame(index=pd.DatetimeIndex([], name="date"))
-    df = pd.concat(parts, axis=1).sort_index()
+    df = pd.concat(parts, axis=1, sort=True)
     df.index = pd.DatetimeIndex(df.index, name="date")
     df = df.reindex(pd.date_range(df.index.min(), df.index.max(), freq="D", name="date"))
     zero_fill = [c for c in df.columns if c.startswith(("factor_", "minutes_"))] + \
@@ -166,4 +214,8 @@ def daily(conn: sqlite3.Connection) -> pd.DataFrame:
         df.loc[no_checkin, factor_cols] = float("nan")
     for t in ("lift", "climb", "run", "other"):
         df[f"minutes_{t}"] = df.get(f"minutes_{t}", 0.0)
+    # Whoop's measured sleep beats a manual estimate when both exist.
+    if "whoop_sleep_hours" in df.columns:
+        df["manual_sleep_hours"] = df.get("sleep_hours", float("nan"))
+        df["sleep_hours"] = df["whoop_sleep_hours"].fillna(df["manual_sleep_hours"])
     return df

@@ -225,3 +225,87 @@ def _lift(b: _Builder, day: date, name: str, routine_id: str, exercise_ids: dict
 def demo_export_json(**kwargs) -> str:
     """The export as the phone writes it: pretty-printed with sorted keys."""
     return json.dumps(demo_export(**kwargs), indent=2, sort_keys=True)
+
+
+SPORTS = {"climb": ("rock climbing", 43), "run": ("running", 0), "lift": ("weightlifting", 45)}
+
+
+def demo_whoop(export: dict, seed: int = 7) -> dict[str, list[dict]]:
+    """Synthetic Whoop API v2 records that line up with a demo export.
+
+    One cycle, sleep and recovery per manual sleep log (same bed and wake times), one workout per
+    session. Planted: recovery and HRV drop after short sleep and after weed the night before.
+    """
+    rng = random.Random(seed * 31 + 1)
+    weed_days = set()
+    checkin_day = {c["id"]: c["checked_at"][:10] for c in export["mental_checkins"]}
+    for f in export["checkin_factors"]:
+        if f["factor"] == "weed_last_night":
+            weed_days.add(checkin_day[f["checkin_id"]])
+    def offset_at(ts: str) -> str:
+        z = datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(TZ).strftime("%z")
+        return f"{z[:3]}:{z[3:]}"
+
+    out: dict[str, list[dict]] = {"cycle": [], "recovery": [], "sleep": [], "workout": []}
+    sleeps = sorted(export["sleep_logs"], key=lambda s: s["bed_at"])
+    for i, s in enumerate(sleeps):
+        cycle_id = 900000 + i
+        bed, woke = s["bed_at"], s["woke_at"]
+        hours = (datetime.fromisoformat(woke.replace("Z", "+00:00"))
+                 - datetime.fromisoformat(bed.replace("Z", "+00:00"))).total_seconds() / 3600
+        weed = woke[:10] in weed_days
+        next_bed = sleeps[i + 1]["bed_at"] if i + 1 < len(sleeps) else None
+        scored_at = s["updated_at"]
+        sleep_id = str(uuid.UUID(int=rng.getrandbits(128), version=4))
+        out["cycle"].append({
+            "id": cycle_id, "user_id": 10001, "created_at": scored_at, "updated_at": scored_at,
+            "start": bed, "end": next_bed, "timezone_offset": offset_at(bed),
+            "score_state": "SCORED" if next_bed else "PENDING_SCORE",
+            "score": {"strain": round(rng.uniform(6, 16), 1), "kilojoule": round(rng.uniform(7000, 11000), 1),
+                      "average_heart_rate": rng.randint(62, 75), "max_heart_rate": rng.randint(150, 185)}
+            if next_bed else None})
+        in_bed = int(hours * 3600 * 1000)
+        awake = int(in_bed * rng.uniform(0.04, 0.12))
+        asleep = in_bed - awake
+        out["sleep"].append({
+            "id": sleep_id, "cycle_id": cycle_id, "v1_id": None, "user_id": 10001,
+            "created_at": scored_at, "updated_at": scored_at, "start": bed, "end": woke,
+            "timezone_offset": offset_at(woke), "nap": False, "score_state": "SCORED",
+            "score": {"stage_summary": {"total_in_bed_time_milli": in_bed, "total_awake_time_milli": awake,
+                                        "total_no_data_time_milli": 0,
+                                        "total_light_sleep_time_milli": int(asleep * 0.5),
+                                        "total_slow_wave_sleep_time_milli": int(asleep * 0.25),
+                                        "total_rem_sleep_time_milli": asleep - int(asleep * 0.5) - int(asleep * 0.25),
+                                        "sleep_cycle_count": max(1, int(hours / 1.5)),
+                                        "disturbance_count": rng.randint(3, 15)},
+                      "sleep_needed": {"baseline_milli": 27000000, "need_from_sleep_debt_milli": 0,
+                                       "need_from_recent_strain_milli": 0, "need_from_recent_nap_milli": 0},
+                      "respiratory_rate": round(rng.uniform(14, 16.5), 1),
+                      "sleep_performance_percentage": min(100, round(hours / 8 * 100)),
+                      "sleep_consistency_percentage": rng.randint(60, 90),
+                      "sleep_efficiency_percentage": round(asleep / in_bed * 100, 1)}})
+        recovery = round(max(1, min(99, 60 + 6 * (hours - 7.2) - 18 * weed + rng.gauss(0, 9))))
+        out["recovery"].append({
+            "cycle_id": cycle_id, "sleep_id": sleep_id, "user_id": 10001,
+            "created_at": scored_at, "updated_at": scored_at, "score_state": "SCORED",
+            "score": {"user_calibrating": i < 4, "recovery_score": recovery,
+                      "resting_heart_rate": round(58 - recovery / 20 + rng.gauss(0, 1.5)),
+                      "hrv_rmssd_milli": round(35 + recovery * 0.5 + rng.gauss(0, 5), 2),
+                      "spo2_percentage": round(rng.uniform(95, 98.5), 1),
+                      "skin_temp_celsius": round(rng.uniform(33.2, 34.4), 2)}})
+    for s in export["sessions"]:
+        if s["deleted"] or s["type"] not in SPORTS or "ended_at" not in s:
+            continue
+        name, sport_id = SPORTS[s["type"]]
+        out["workout"].append({
+            "id": str(uuid.UUID(int=rng.getrandbits(128), version=4)), "v1_id": None, "user_id": 10001,
+            "created_at": s["ended_at"], "updated_at": s["ended_at"], "start": s["started_at"],
+            "end": s["ended_at"], "timezone_offset": offset_at(s["started_at"]), "sport_name": name, "sport_id": sport_id,
+            "score_state": "SCORED",
+            "score": {"strain": round(rng.uniform(7, 15), 1), "average_heart_rate": rng.randint(105, 150),
+                      "max_heart_rate": rng.randint(150, 190), "kilojoule": round(rng.uniform(900, 2500), 1),
+                      "percent_recorded": 100, "distance_meter": None, "altitude_gain_meter": None,
+                      "altitude_change_meter": None,
+                      "zone_durations": {f"zone_{z}_milli": rng.randint(0, 900000)
+                                         for z in ("zero", "one", "two", "three", "four", "five")}}})
+    return out

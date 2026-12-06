@@ -13,10 +13,10 @@ import pandas as pd
 
 from .stats import bh_qvalues, perm_test_corr, perm_test_diff
 
-OUTCOMES = ["mood", "focus", "energy", "stress", "productivity", "sleep_quality", "climb_rating",
+OUTCOMES = ["recovery_score", "hrv_rmssd_milli", "mood", "focus", "energy", "stress", "productivity", "sleep_quality", "climb_rating",
             "knee_pain_run", "knee_pain_lift", "knee_pain_climb"]
-NUMERIC_PREDICTORS = ["sleep_hours", "sleep_quality", "study_minutes"]
-LAGGED = ["minutes_lift", "minutes_run", "minutes_climb", "run_km", "lift_volume_kg"]
+NUMERIC_PREDICTORS = ["sleep_hours", "sleep_quality", "sleep_performance", "study_minutes"]
+LAGGED = ["day_strain", "minutes_lift", "minutes_run", "minutes_climb", "run_km", "lift_volume_kg"]
 MIN_N = 8
 MIN_GROUP = 3
 

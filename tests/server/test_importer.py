@@ -51,13 +51,15 @@ def test_typed_tables_match_the_phone_schema(conn):
 def test_every_shared_table_is_imported(conn):
     """A new table in schema/ must be added to importer.TABLES, or its rows would be dropped."""
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-    laptop_only = {"schema_migrations", "raw_imports"}
+    laptop_only = {"schema_migrations", "raw_imports"} | {t for t in tables if t.startswith("whoop_")}
     assert tables - laptop_only == set(importer.TABLES)
 
 
 def test_laptop_tables_follow_schema_conventions(conn):
-    cols = set(dbmod.table_columns(conn, "raw_imports"))
-    assert {"id", "device_id", "created_at", "updated_at", "deleted"} <= cols
+    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+    for table in (t for t in tables if t == "raw_imports" or t.startswith("whoop_")):
+        cols = set(dbmod.table_columns(conn, table))
+        assert {"id", "device_id", "created_at", "updated_at", "deleted"} <= cols, table
 
 
 def test_file_database_is_created(tmp_path):
