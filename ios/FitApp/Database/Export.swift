@@ -22,7 +22,7 @@ extension AppDatabase {
         let bundle = try writer.read { db in
             ExportBundle(
                 exportedAt: Date(),
-                schemaVersion: "003_routines",
+                schemaVersion: "004_knee_pain_scale",
                 deviceId: DeviceID.current,
                 sessions: try WorkoutSession.fetchAll(db),
                 climbSessions: try ClimbSession.fetchAll(db),

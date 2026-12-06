@@ -47,7 +47,7 @@ extension AppDatabase {
         let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         let notesValue: String? = trimmed.isEmpty ? nil : trimmed
         let knee = KneeRating(
-            id: newID(), sessionId: id, ratedAt: now, score: kneeScore,
+            id: newID(), sessionId: id, ratedAt: now, pain: kneeScore,
             context: "end_of_session", deviceId: device, createdAt: now, updatedAt: now, deleted: false)
         try writer.write { db in
             try db.execute(
