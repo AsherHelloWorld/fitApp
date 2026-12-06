@@ -7,6 +7,17 @@ struct RatingPicker: View {
     let highLabel: String
     @Binding var value: Int?
 
+    init(title: String, lowLabel: String, highLabel: String, value: Binding<Int?>) {
+        self.title = title
+        self.lowLabel = lowLabel
+        self.highLabel = highLabel
+        self._value = value
+    }
+
+    init(scale: RatingScale, value: Binding<Int?>) {
+        self.init(title: scale.title, lowLabel: scale.lowLabel, highLabel: scale.highLabel, value: value)
+    }
+
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 5)
 
     var body: some View {

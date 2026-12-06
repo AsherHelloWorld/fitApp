@@ -30,7 +30,7 @@ struct ClimbFormView: View {
                                  value: $rating)
                 }
                 Section {
-                    RatingPicker(title: "Knee pain", lowLabel: "pain-free", highLabel: "extreme pain", value: $knee)
+                    RatingPicker(scale: .kneePain, value: $knee)
                 }
                 Section("Comments") {
                     TextField("Fingers, skin, wall angle, what you worked on…", text: $comments, axis: .vertical)
