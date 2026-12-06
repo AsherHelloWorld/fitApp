@@ -10,6 +10,11 @@ Version 0.1 logs:
 Routines are loaded from `FitApp/Resources/routines.json` on launch. To change them, edit the file and **increase `version`**; the next launch replaces those routines' exercise lists (matched by routine id). Exercises are matched by name, case-insensitive, and created if missing. An in-app routine builder comes later.
 - **Climbing sessions:** start/end, 1–10 "how strong did you feel" rating, knee rating, comments
 - **Treadmill runs:** walk minutes + speed, run minutes + speed, number of loops, knee rating, notes. Shows total time, % running, distance and paces. Pre-filled from your last run.
+- **Daily logs** (second row of buttons), each stored with its UTC time and time zone so it lines up with Whoop data later:
+  - **Sleep:** bed and wake time (pre-filled from your usual times), 1–10 quality, notes. Manual until Whoop sleep is pulled in.
+  - **Mind:** anytime check-in with optional 1–10 mood, focus (1 = brain fog), energy and stress (10 = very stressed), quick tags (weed/alcohol last night, caffeine, nicotine, social, sick) and free-text notes.
+  - **Food:** free-text "what you ate", meal and optional calories.
+  - **Study:** start/end, subject, 1–10 productivity, notes.
 - Swipe to delete (soft delete), and **Export** (top right) writes every table to a JSON file you can save to Files / iCloud Drive.
 
 ## Build and install (free Apple ID, no paid account)
