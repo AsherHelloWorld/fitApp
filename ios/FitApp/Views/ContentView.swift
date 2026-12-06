@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var sessions: [SessionSummary] = []
     @State private var openForm: SheetForm?
     @State private var liftSession: WorkoutSession?
+    @State private var showRoutinePicker = false
+    @State private var startedLift: WorkoutSession?
     @State private var hasOpenLift = false
     @State private var exportFile: ExportFile?
     @State private var errorMessage: String?
@@ -52,6 +54,14 @@ struct ContentView: View {
                 case .run: RunFormView(db: db)
                 }
             }
+            .sheet(isPresented: $showRoutinePicker, onDismiss: {
+                if let started = startedLift {
+                    startedLift = nil
+                    liftSession = started
+                }
+            }) {
+                RoutinePickerView(db: db) { session in startedLift = session }
+            }
             .fullScreenCover(item: $liftSession, onDismiss: reload) { session in
                 LiftSessionView(db: db, session: session)
             }
@@ -81,7 +91,11 @@ struct ContentView: View {
 
     private func openLift() {
         do {
-            liftSession = try db.openLiftSession() ?? db.startLiftSession()
+            if let open = try db.openLiftSession() {
+                liftSession = open
+            } else {
+                showRoutinePicker = true
+            }
         } catch {
             errorMessage = error.localizedDescription
         }

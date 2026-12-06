@@ -27,6 +27,7 @@ struct WorkoutSession: SnakeCaseRecord, Identifiable, Hashable {
     var createdAt: Date
     var updatedAt: Date
     var deleted: Bool
+    var routineId: String? = nil
 }
 
 struct ClimbSession: SnakeCaseRecord, Identifiable, Hashable {
@@ -85,6 +86,7 @@ struct SessionSummary: Identifiable, Hashable {
     var intervals: [RunInterval]
     var sets: [LiftSet] = []
     var exerciseCount: Int = 0
+    var routineName: String? = nil
     var knee: KneeRating?
 
     var id: String { session.id }
@@ -130,4 +132,68 @@ struct LiftSet: SnakeCaseRecord, Identifiable, Hashable {
     var createdAt: Date
     var updatedAt: Date
     var deleted: Bool
+}
+
+struct Routine: SnakeCaseRecord, Identifiable, Hashable {
+    static let databaseTableName = "routines"
+
+    var id: String
+    var name: String
+    var notes: String?
+    var position: Int
+    var deviceId: String
+    var createdAt: Date
+    var updatedAt: Date
+    var deleted: Bool
+}
+
+struct RoutineExercise: SnakeCaseRecord, Identifiable, Hashable {
+    static let databaseTableName = "routine_exercises"
+
+    var id: String
+    var routineId: String
+    var exerciseId: String
+    var position: Int
+    var targetSets: Int
+    var targetReps: Int?
+    var deviceId: String
+    var createdAt: Date
+    var updatedAt: Date
+    var deleted: Bool
+}
+
+struct SessionExercise: SnakeCaseRecord, Identifiable, Hashable {
+    static let databaseTableName = "session_exercises"
+
+    var id: String
+    var sessionId: String
+    var exerciseId: String
+    var position: Int
+    var plannedSets: Int
+    var targetReps: Int?
+    var deviceId: String
+    var createdAt: Date
+    var updatedAt: Date
+    var deleted: Bool
+}
+
+/// A routine with its exercises resolved, for the picker and setup screens.
+struct RoutineDetail: Identifiable, Hashable {
+    struct Item: Identifiable, Hashable {
+        var routineExercise: RoutineExercise
+        var exercise: Exercise
+        var id: String { routineExercise.id }
+    }
+
+    var routine: Routine
+    var items: [Item]
+    var id: String { routine.id }
+}
+
+/// One exercise of the session being logged: the plan plus what was logged so far.
+struct PlannedExercise: Identifiable, Hashable {
+    var plan: SessionExercise
+    var exercise: Exercise
+    var sets: [LiftSet]
+    var id: String { plan.id }
 }

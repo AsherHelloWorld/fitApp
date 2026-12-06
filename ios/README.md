@@ -3,7 +3,11 @@
 SwiftUI logger that works fully offline. Data lives in a local SQLite database (GRDB) using the shared schema in `../schema/`.
 
 Version 0.1 logs:
-- **Lifting, live:** pick exercises (20 seeded, with knee load tags, or add your own), log each set's reps and weight as you go; every set is saved immediately, so closing the app mid-workout loses nothing ("Resume lift"). Pre-filled from your last session. Finish with a knee rating and notes. kg or lb.
+- **Lifting, live:** choose a routine (or an empty workout), adjust it for today (skip exercises, set counts, target reps), then log each exercise as a card of set rows: Set · Previous · Target · weight · reps · ✓. Checking a row saves that set immediately, so closing the app mid-workout loses nothing ("Resume lift"). Empty fields use last time's weight and the target reps. Add/remove sets and exercises on the fly. Finish with a knee rating and notes. kg or lb.
+
+## Routines
+
+Routines are loaded from `FitApp/Resources/routines.json` on launch. To change them, edit the file and **increase `version`**; the next launch replaces those routines' exercise lists (matched by routine id). Exercises are matched by name, case-insensitive, and created if missing. An in-app routine builder comes later.
 - **Climbing sessions:** start/end, 1–10 "how strong did you feel" rating, knee rating, comments
 - **Treadmill runs:** walk minutes + speed, run minutes + speed, number of loops, knee rating, notes. Shows total time, % running, distance and paces. Pre-filled from your last run.
 - Swipe to delete (soft delete), and **Export** (top right) writes every table to a JSON file you can save to Files / iCloud Drive.

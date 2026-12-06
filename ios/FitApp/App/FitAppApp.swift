@@ -7,6 +7,7 @@ struct FitAppApp: App {
     init() {
         do {
             database = try AppDatabase.openShared()
+            try database.applyRoutineSeedIfNeeded()
         } catch {
             // Without a database the app cannot do anything useful; fail loudly in development.
             fatalError("Could not open the database: \(error)")
