@@ -1,4 +1,4 @@
-"""Command line: `fitapp init | import | status | demo`.
+"""Command line: `fitapp init | import | status | report | demo`.
 
 The database lives at $FITAPP_DB, default ~/.fitapp/fitapp.sqlite (outside the repo, so personal
 data can't be committed by accident).
@@ -6,6 +6,7 @@ data can't be committed by accident).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -32,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     p_import.add_argument("files", nargs="+", type=Path)
     p_import.add_argument("--force", action="store_true", help="re-merge a file that was already imported")
     sub.add_parser("status", help="row counts and imports")
+    p_report = sub.add_parser("report", help="training load, knee trends and associations")
+    p_report.add_argument("--json", action="store_true", help="machine-readable output")
     p_demo = sub.add_parser("demo", help="write a synthetic export file (no personal data)")
     p_demo.add_argument("out", type=Path)
     p_demo.add_argument("--days", type=int, default=56)
@@ -55,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{path}: {exc}", file=sys.stderr)
                 failed = True
         return 1 if failed else 0
+    elif args.command == "report":
+        from .analysis import report  # pandas is only needed here
+        r = report.build_report(conn)
+        print(json.dumps(r, indent=2) if args.json else report.format_text(r))
     elif args.command == "status":
         print(f"Database: {args.db}")
         applied = dbmod.applied_migrations(conn)
