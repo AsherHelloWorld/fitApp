@@ -26,6 +26,7 @@ final class DatabaseTests: XCTestCase {
         XCTAssertEqual(summary.session.endedAt?.timeIntervalSince(summary.session.startedAt) ?? 0, 5400, accuracy: 0.01)
         XCTAssertEqual(summary.climb?.rating, 7)
         XCTAssertEqual(summary.climb?.comments, "fingers tweaky")
+        XCTAssertEqual(summary.knee?.pain, 2)   // 1 = pain-free, 10 = extremely painful
         XCTAssertEqual(summary.knee?.context, "end_of_session")
         XCTAssertEqual(summary.knee?.sessionId, summary.session.id)
     }

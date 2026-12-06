@@ -172,3 +172,28 @@ def test_routines_json_is_valid():
             assert ex["sets"] >= 1
             assert ex.get("reps") is None or ex["reps"] >= 0
             assert ex.get("kneeLoad", "unknown") in {"none", "low", "high", "unknown"}
+
+
+def test_004_flips_knee_scale_and_renames_column():
+    conn = sqlite3.connect(":memory:")
+    apply(conn, upto="003_routines")
+    sid = insert_session(conn, "run")
+    for old in (1, 9, 10):
+        conn.execute("INSERT INTO knee_ratings (id, session_id, rated_at, score, device_id, created_at, updated_at) "
+                     "VALUES (?, ?, ?, ?, 'dev', ?, ?)", (new_id(), sid, NOW, old, NOW, NOW))
+    conn.executescript((SCHEMA / "004_knee_pain_scale.sql").read_text())
+
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(knee_ratings)")}
+    assert "pain" in cols and "score" not in cols
+    assert sorted(r[0] for r in conn.execute("SELECT pain FROM knee_ratings")) == [1, 2, 10]
+    assert all(r[0] != NOW for r in conn.execute("SELECT updated_at FROM knee_ratings"))  # bumped for sync
+
+
+def test_knee_pain_must_be_1_to_10(db):
+    sid = insert_session(db, "run")
+    sql = ("INSERT INTO knee_ratings (id, session_id, rated_at, pain, device_id, created_at, updated_at) "
+           "VALUES (?, ?, ?, ?, 'dev', ?, ?)")
+    db.execute(sql, (new_id(), sid, NOW, 1, NOW, NOW))
+    for bad in (0, 11):
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute(sql, (new_id(), sid, NOW, bad, NOW, NOW))

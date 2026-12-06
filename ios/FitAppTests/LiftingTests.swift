@@ -100,7 +100,7 @@ final class LiftingTests: XCTestCase {
         XCTAssertEqual(summary.session.notes, "felt good")
         XCTAssertEqual(summary.sets.count, 1)
         XCTAssertEqual(summary.exerciseCount, 1)
-        XCTAssertNotNil(summary.knee)
+        XCTAssertEqual(summary.knee?.pain, 3)
     }
 
     func testDeletingLiftSessionHidesItsSetsFromPrevious() throws {
