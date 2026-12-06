@@ -17,6 +17,17 @@ jobs:
       - run: pip install pytest
       - run: python -m pytest -q tests/schema
 
+  server:
+    name: Laptop server tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "server[test]"
+      - run: python -m pytest -q tests/server
+
   ios:
     name: iOS build and unit tests
     runs-on: macos-15
