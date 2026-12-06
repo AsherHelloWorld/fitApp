@@ -197,3 +197,96 @@ def test_knee_pain_must_be_1_to_10(db):
     for bad in (0, 11):
         with pytest.raises(sqlite3.IntegrityError):
             db.execute(sql, (new_id(), sid, NOW, bad, NOW, NOW))
+
+
+# --- 005: sleep, mental check-ins, food, study ---
+
+LATER = "2026-12-05 18:00:00.000"
+
+
+def insert_checkin(conn, notes=None, **ratings):
+    cid = new_id()
+    cols = ["id", "checked_at", "time_zone", "notes", "device_id", "created_at", "updated_at", *ratings]
+    vals = [cid, NOW, "America/Vancouver", notes, "dev", NOW, NOW, *ratings.values()]
+    conn.execute(f"INSERT INTO mental_checkins ({', '.join(cols)}) VALUES ({','.join('?' * len(vals))})", vals)
+    return cid
+
+
+def test_daily_log_tables_exist(db):
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert {"sleep_logs", "mental_checkins", "checkin_factors", "food_logs", "study_sessions"} <= tables
+
+
+def test_daily_logs_store_time_zone_for_whoop_matching(db):
+    for table in ("sleep_logs", "mental_checkins", "food_logs", "study_sessions"):
+        cols = {r[1]: r for r in db.execute(f"PRAGMA table_info({table})")}
+        assert cols["time_zone"][3] == 1, f"{table}.time_zone must be NOT NULL"
+
+
+def test_sleep_wake_must_follow_bed_and_quality_in_range(db):
+    sql = ("INSERT INTO sleep_logs (id, bed_at, woke_at, time_zone, quality, device_id, created_at, updated_at) "
+           "VALUES (?, ?, ?, 'America/Vancouver', ?, 'dev', ?, ?)")
+    db.execute(sql, (new_id(), "2026-12-04 23:30:00.000", "2026-12-05 07:30:00.000", None, NOW, NOW))
+    assert db.execute("SELECT source FROM sleep_logs").fetchone()[0] == "manual"
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute(sql, (new_id(), "2026-12-05 07:30:00.000", "2026-12-04 23:30:00.000", None, NOW, NOW))
+    for bad in (0, 11):
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute(sql, (new_id(), "2026-12-04 23:30:00.000", "2026-12-05 07:30:00.000", bad, NOW, NOW))
+
+
+def test_checkin_needs_a_rating_or_a_note(db):
+    insert_checkin(db, focus=3)
+    insert_checkin(db, notes="foggy after last night")
+    with pytest.raises(sqlite3.IntegrityError):
+        insert_checkin(db)
+    with pytest.raises(sqlite3.IntegrityError):
+        insert_checkin(db, notes="   ")
+
+
+def test_checkin_ratings_are_1_to_10(db):
+    for column in ("mood", "focus", "energy", "stress"):
+        insert_checkin(db, **{column: 10})
+        for bad in (0, 11):
+            with pytest.raises(sqlite3.IntegrityError):
+                insert_checkin(db, **{column: bad})
+
+
+def test_checkin_factors_link_and_are_unique_among_live_rows(db):
+    cid = insert_checkin(db, mood=6)
+    sql = ("INSERT INTO checkin_factors (id, checkin_id, factor, device_id, created_at, updated_at, deleted) "
+           "VALUES (?, ?, ?, 'dev', ?, ?, ?)")
+    db.execute(sql, (new_id(), cid, "weed_last_night", NOW, NOW, 0))
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute(sql, (new_id(), cid, "weed_last_night", NOW, NOW, 0))
+    db.execute(sql, (new_id(), cid, "weed_last_night", NOW, NOW, 1))  # deleted rows don't count
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute(sql, (new_id(), "missing", "caffeine", NOW, NOW, 0))
+
+
+def test_food_needs_text_and_valid_meal_and_calories(db):
+    sql = ("INSERT INTO food_logs (id, eaten_at, time_zone, meal, description, calories, device_id, created_at, "
+           "updated_at) VALUES (?, ?, 'America/Vancouver', ?, ?, ?, 'dev', ?, ?)")
+    db.execute(sql, (new_id(), NOW, "lunch", "burrito", 900, NOW, NOW))
+    db.execute(sql, (new_id(), NOW, None, "apple", None, NOW, NOW))
+    for meal, text, kcal in (("brunch", "eggs", None), ("snack", "  ", None), ("snack", "chips", -1)):
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute(sql, (new_id(), NOW, meal, text, kcal, NOW, NOW))
+
+
+def test_study_end_must_follow_start_and_productivity_in_range(db):
+    sql = ("INSERT INTO study_sessions (id, started_at, ended_at, time_zone, subject, productivity, device_id, "
+           "created_at, updated_at) VALUES (?, ?, ?, 'America/Vancouver', 'Algorithms', ?, 'dev', ?, ?)")
+    db.execute(sql, (new_id(), NOW, LATER, 8, NOW, NOW))
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute(sql, (new_id(), LATER, NOW, 8, NOW, NOW))
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute(sql, (new_id(), NOW, LATER, 11, NOW, NOW))
+
+
+def test_005_applies_on_top_of_existing_data():
+    conn = sqlite3.connect(":memory:")
+    apply(conn, upto="004_knee_pain_scale")
+    sid = insert_session(conn, "climb")
+    conn.executescript((SCHEMA / "005_daily_logs.sql").read_text())
+    assert conn.execute("SELECT id FROM sessions").fetchone()[0] == sid

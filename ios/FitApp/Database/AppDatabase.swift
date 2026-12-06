@@ -40,7 +40,7 @@ final class AppDatabase {
     // MARK: Migrations
 
     /// Migration names match the SQL files in schema/, in order.
-    private static let migrationNames = ["001_init", "002_lifting", "003_routines", "004_knee_pain_scale"]
+    static let migrationNames = ["001_init", "002_lifting", "003_routines", "004_knee_pain_scale", "005_daily_logs"]
 
     private static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
