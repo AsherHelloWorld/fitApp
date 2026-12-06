@@ -1,0 +1,135 @@
+{
+  "checkin_factors" : [
+    {
+      "checkin_id" : "5b0c6a3e-2f4d-4e0a-9d8c-7a1b2c3d4e50",
+      "created_at" : "2026-12-05T16:05:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "factor" : "caffeine",
+      "id" : "5b0c6a3e-2f4d-4e0a-9d8c-7a1b2c3d4e51",
+      "updated_at" : "2026-12-05T16:05:00Z"
+    }
+  ],
+  "climb_sessions" : [
+    {
+      "comments" : "felt strong on crimps",
+      "created_at" : "2026-12-05T03:30:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "id" : "9f2e1d0c-1111-4abc-8def-000000000002",
+      "rating" : 7,
+      "session_id" : "9f2e1d0c-1111-4abc-8def-000000000001",
+      "updated_at" : "2026-12-05T03:30:00Z"
+    }
+  ],
+  "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+  "exercises" : [
+    {
+      "created_at" : "2026-12-05T09:00:00Z",
+      "deleted" : false,
+      "device_id" : "seed",
+      "id" : "554cc340-adfd-52c2-b431-02bcafc7fda9",
+      "knee_load" : "high",
+      "name" : "Back squat",
+      "updated_at" : "2026-12-05T09:00:00Z"
+    }
+  ],
+  "exported_at" : "2026-12-05T20:00:00Z",
+  "food_logs" : [
+    {
+      "created_at" : "2026-12-05T16:30:00Z",
+      "deleted" : false,
+      "description" : "oats and banana",
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "eaten_at" : "2026-12-05T16:30:00Z",
+      "id" : "c0ffee00-0000-4000-8000-000000000001",
+      "meal" : "breakfast",
+      "time_zone" : "America/Vancouver",
+      "updated_at" : "2026-12-05T16:30:00Z"
+    }
+  ],
+  "knee_ratings" : [
+    {
+      "context" : "end_of_session",
+      "created_at" : "2026-12-05T03:30:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "id" : "9f2e1d0c-1111-4abc-8def-000000000003",
+      "pain" : 2,
+      "rated_at" : "2026-12-05T03:30:00Z",
+      "session_id" : "9f2e1d0c-1111-4abc-8def-000000000001",
+      "updated_at" : "2026-12-05T03:30:00Z"
+    }
+  ],
+  "lift_sets" : [
+
+  ],
+  "mental_checkins" : [
+    {
+      "checked_at" : "2026-12-05T16:05:00Z",
+      "created_at" : "2026-12-05T16:05:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "focus" : 6,
+      "id" : "5b0c6a3e-2f4d-4e0a-9d8c-7a1b2c3d4e50",
+      "mood" : 7,
+      "time_zone" : "America/Vancouver",
+      "updated_at" : "2026-12-05T16:05:00Z"
+    }
+  ],
+  "routine_exercises" : [
+
+  ],
+  "routines" : [
+
+  ],
+  "run_intervals" : [
+
+  ],
+  "schema_version" : "005_daily_logs",
+  "session_exercises" : [
+
+  ],
+  "sessions" : [
+    {
+      "created_at" : "2026-12-05T03:30:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "ended_at" : "2026-12-05T03:30:00Z",
+      "id" : "9f2e1d0c-1111-4abc-8def-000000000001",
+      "source" : "phone",
+      "started_at" : "2026-12-05T02:00:00Z",
+      "time_zone" : "America/Vancouver",
+      "type" : "climb",
+      "updated_at" : "2026-12-05T03:30:00Z"
+    }
+  ],
+  "sleep_logs" : [
+    {
+      "bed_at" : "2026-12-05T07:00:00Z",
+      "created_at" : "2026-12-05T15:10:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "id" : "51ee9000-0000-4000-8000-000000000001",
+      "quality" : 6,
+      "source" : "manual",
+      "time_zone" : "America/Vancouver",
+      "updated_at" : "2026-12-05T15:10:00Z",
+      "woke_at" : "2026-12-05T15:00:00Z"
+    }
+  ],
+  "study_sessions" : [
+    {
+      "created_at" : "2026-12-05T19:00:00Z",
+      "deleted" : false,
+      "device_id" : "A1B2C3D4-0000-4000-8000-000000000001",
+      "ended_at" : "2026-12-05T19:00:00Z",
+      "id" : "57d70000-0000-4000-8000-000000000001",
+      "productivity" : 7,
+      "started_at" : "2026-12-05T17:30:00Z",
+      "subject" : "Math",
+      "time_zone" : "America/Vancouver",
+      "updated_at" : "2026-12-05T19:00:00Z"
+    }
+  ]
+}
