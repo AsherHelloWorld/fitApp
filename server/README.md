@@ -44,6 +44,24 @@ fitapp report --json   # for the dashboard / LLM later
 
 Days are local days in the time zone each entry was logged in; sleep counts toward the day you woke up.
 
+## Whoop
+
+Until the band arrives, try it with synthetic API responses that line up with the demo export:
+
+```sh
+fitapp whoop demo /tmp/demo-export.json /tmp/whoop
+fitapp --db /tmp/demo.sqlite whoop load /tmp/whoop/*.json
+fitapp --db /tmp/demo.sqlite report
+```
+
+With a real Whoop:
+
+1. Create an app in the [Whoop developer dashboard](https://developer-dashboard.whoop.com) with redirect URI `http://localhost:8765/callback` and the read scopes (profile, body measurement, cycles, recovery, sleep, workout).
+2. `export FITAPP_WHOOP_CLIENT_ID=... FITAPP_WHOOP_CLIENT_SECRET=...` (e.g. in `~/.zshrc`, never in the repo).
+3. `fitapp whoop login` once (opens the browser), then `fitapp whoop sync` whenever. The first sync pulls a year; later ones pull from the last sync minus 3 days, because Whoop rescores recent records.
+
+Tokens are kept in `~/.fitapp/whoop_token.json` (mode 600). Records go into `whoop_cycles`, `whoop_recoveries`, `whoop_sleeps` and `whoop_workouts`, with the raw JSON kept beside the parsed columns. In the analysis, Whoop sleep replaces the manual sleep log on days that have both, and recovery, HRV and the previous day's strain join the associations.
+
 ## How the schema works
 
 The laptop applies the same migrations as the phone (`../schema/*.sql`), so every typed table has the phone's exact shape. Laptop-only tables (`fitapp/migrations/s*.sql`) come after them. Applied migrations are tracked in `schema_migrations`.
