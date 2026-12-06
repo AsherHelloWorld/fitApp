@@ -1,6 +1,6 @@
 # fitApp laptop server
 
-The central database. It merges the phone's logs (and, next, Whoop data) into one SQLite file that the analysis runs on.
+The central database and analysis. It merges the phone's logs (and, next, Whoop data) into one SQLite file that the analysis runs on.
 
 ## Setup (macOS, Python 3.11+)
 
@@ -29,6 +29,20 @@ If the phone has a newer schema than the laptop, the import is refused: `git pul
 fitapp demo /tmp/demo-export.json      # 8 weeks of synthetic logs, same format as the phone
 fitapp --db /tmp/demo.sqlite import /tmp/demo-export.json
 ```
+
+## Analysis
+
+```sh
+fitapp report          # plain text
+fitapp report --json   # for the dashboard / LLM later
+```
+
+- **Training load** per activity in minutes: last 7 days vs the weekly average of the last 28 (acute:chronic ratio), flagged when ramping up fast (> 1.5) or well below usual (< 0.8).
+- **Strength**: estimated 1RM (Epley) per exercise, latest, best and trend in kg/week.
+- **Knee pain** per activity type (never pooled): mean, last 14 days vs before, trend per week, and whether pain is higher within 48 h of knee-heavy lifting.
+- **Associations**: every daily factor (sleep, check-in factors such as `weed_last_night`, yesterday's training) against mood, focus, energy, stress, productivity, climb rating and knee pain. Permutation tests with Benjamini-Hochberg q-values, so testing ~90 pairs doesn't produce false alarms. Correlation, not causation.
+
+Days are local days in the time zone each entry was logged in; sleep counts toward the day you woke up.
 
 ## How the schema works
 

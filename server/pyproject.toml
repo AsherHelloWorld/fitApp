@@ -3,7 +3,7 @@ name = "fitapp-server"
 version = "0.1.0"
 description = "fitApp laptop service: central database, phone export import, analysis"
 requires-python = ">=3.11"
-dependencies = []  # stdlib only for now (sqlite3, zoneinfo)
+dependencies = ["pandas>=2.2", "numpy>=1.26"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
