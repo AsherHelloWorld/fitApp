@@ -25,12 +25,14 @@ open FitApp.xcodeproj
 
 In Xcode:
 1. Xcode › Settings › Accounts: add your Apple ID.
-2. Select the **FitApp** target › Signing & Capabilities › Team: pick your Personal Team. To stop re-picking it after every `xcodegen`, save your team id once:
+2. Select the **FitApp** target › Signing & Capabilities › Team: pick your Personal Team. To stop re-picking it after every `xcodegen`, save your team id once. After picking the team in Xcode, run this from `ios/`; it copies the id into `~/.zshrc` for you:
    ```sh
-   grep -m1 DEVELOPMENT_TEAM FitApp.xcodeproj/project.pbxproj   # after picking the team once; prints e.g. ABCDE12345
-   echo 'export FITAPP_TEAM_ID=ABCDE12345' >> ~/.zshrc && source ~/.zshrc
+   echo "export FITAPP_TEAM_ID=$(grep -m1 -o 'DEVELOPMENT_TEAM = [A-Z0-9]*' FitApp.xcodeproj/project.pbxproj | awk '{print $3}')" >> ~/.zshrc
+   source ~/.zshrc
+   echo $FITAPP_TEAM_ID
    xcodegen
-   ``` If the bundle id is taken, change `com.asherhelloworld.fitapp` to something unique.
+   ```
+   The `echo` should print a 10-character id. If the bundle id is taken, change `com.asherhelloworld.fitapp` to something unique.
 3. Plug in your iPhone, pick it as the run destination, press **Run** (⌘R).
 4. First time only, on the iPhone: Settings › General › VPN & Device Management › trust your developer certificate. Developer Mode may also need enabling (Settings › Privacy & Security › Developer Mode).
 
