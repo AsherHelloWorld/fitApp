@@ -8,3 +8,9 @@ A personal training tracker that combines a wearable (Whoop), manual logs from a
 - `docs/` — architecture notes
 
 Personal data is never committed. See `.gitignore`.
+
+## Tests
+
+- `python -m pytest -q tests/schema` — every SQL migration applies and enforces its constraints.
+- iOS unit tests (`ios/FitAppTests`) — run with ⌘U in Xcode.
+- CI runs both on every PR (`.github/workflows/ci.yml`).
