@@ -180,7 +180,8 @@ extension AppDatabase {
         try writer.read { db in
             try RunInterval
                 .filter(Column("deleted") == false)
-                .order(Column("created_at").desc)
+                // created_at has millisecond precision; rowid breaks ties between rows saved in the same ms.
+                .order(Column("created_at").desc, Column.rowID.desc)
                 .fetchOne(db)
         }
     }
