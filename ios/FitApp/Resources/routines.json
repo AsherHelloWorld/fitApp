@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "_comment": "Starter routines from screenshots, to be replaced with Asher's full list. Bump version to re-apply. kneeLoad: none|low|high|unknown (only used when the exercise is new).",
+  "routines": [
+    {
+      "id": "e48109e6-a264-55bf-a507-bcc443d7c37a",
+      "name": "Legs",
+      "exercises": [
+        {
+          "name": "Leg Press",
+          "sets": 6,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Leg Extension",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Leg Curl",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "low"
+        },
+        {
+          "name": "Seated Calf Raise",
+          "sets": 3,
+          "reps": 10,
+          "kneeLoad": "low"
+        },
+        {
+          "name": "Standing Calf Raise",
+          "sets": 3,
+          "reps": 10,
+          "kneeLoad": "low"
+        }
+      ]
+    },
+    {
+      "id": "e304b267-1de9-5f6a-95f3-6e7b10e274c4",
+      "name": "Home physio",
+      "exercises": [
+        {
+          "name": "Cossack Squat",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Lunge (Kettlebell)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Walking Calf Raise",
+          "sets": 3,
+          "reps": 10,
+          "kneeLoad": "low"
+        },
+        {
+          "name": "Split Squat (Dumbbell)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        }
+      ]
+    },
+    {
+      "id": "7d46c348-81e3-5759-89d8-d2741f3360e7",
+      "name": "Chest/back",
+      "exercises": [
+        {
+          "name": "Chest Press (Machine)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Pec Deck (Machine)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Seated Row (Cable)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        }
+      ]
+    }
+  ]
+}

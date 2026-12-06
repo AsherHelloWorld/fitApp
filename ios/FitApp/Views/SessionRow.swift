@@ -49,7 +49,7 @@ struct SessionRow: View {
         switch summary.session.type {
         case .climb: return "Climbing"
         case .run: return "Treadmill run"
-        case .lift: return "Lifting"
+        case .lift: return summary.routineName ?? "Lifting"
         case .other: return "Session"
         }
     }
