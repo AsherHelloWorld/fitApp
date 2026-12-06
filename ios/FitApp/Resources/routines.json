@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "_comment": "Starter routines from screenshots, to be replaced with Asher's full list. Bump version to re-apply. kneeLoad: none|low|high|unknown (only used when the exercise is new).",
+  "version": 2,
+  "_comment": "Asher's routines. Bump version to re-apply. reps null = no target. kneeLoad (none|low|high|unknown) is only used when the exercise is new. Rep targets other than plyo are placeholders (8).",
   "routines": [
     {
       "id": "e48109e6-a264-55bf-a507-bcc443d7c37a",
@@ -14,54 +14,36 @@
         },
         {
           "name": "Leg Extension",
-          "sets": 3,
+          "sets": 6,
           "reps": 8,
           "kneeLoad": "high"
         },
         {
           "name": "Leg Curl",
-          "sets": 3,
+          "sets": 6,
           "reps": 8,
           "kneeLoad": "low"
         },
         {
           "name": "Seated Calf Raise",
-          "sets": 3,
-          "reps": 10,
+          "sets": 6,
+          "reps": 8,
           "kneeLoad": "low"
         },
         {
           "name": "Standing Calf Raise",
-          "sets": 3,
-          "reps": 10,
-          "kneeLoad": "low"
-        }
-      ]
-    },
-    {
-      "id": "e304b267-1de9-5f6a-95f3-6e7b10e274c4",
-      "name": "Home physio",
-      "exercises": [
-        {
-          "name": "Cossack Squat",
-          "sets": 3,
+          "sets": 6,
           "reps": 8,
-          "kneeLoad": "high"
-        },
-        {
-          "name": "Lunge (Kettlebell)",
-          "sets": 3,
-          "reps": 8,
-          "kneeLoad": "high"
-        },
-        {
-          "name": "Walking Calf Raise",
-          "sets": 3,
-          "reps": 10,
           "kneeLoad": "low"
         },
         {
-          "name": "Split Squat (Dumbbell)",
+          "name": "Deadlift",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "low"
+        },
+        {
+          "name": "Back Squat",
           "sets": 3,
           "reps": 8,
           "kneeLoad": "high"
@@ -89,6 +71,120 @@
           "sets": 3,
           "reps": 8,
           "kneeLoad": "none"
+        },
+        {
+          "name": "Weighted Pull-up",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Shrug",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Ab Crunch",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        }
+      ]
+    },
+    {
+      "id": "affba7a1-90bd-5455-83fb-a040475b86a8",
+      "name": "Arms",
+      "exercises": [
+        {
+          "name": "Preacher Curl",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Bicep Curl",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Triceps Pushdown",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Overhead Tricep Extension",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        },
+        {
+          "name": "Reverse Pushdown",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "none"
+        }
+      ]
+    },
+    {
+      "id": "e304b267-1de9-5f6a-95f3-6e7b10e274c4",
+      "name": "Home/physio",
+      "exercises": [
+        {
+          "name": "Cossack Squat",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Lunge (Kettlebell)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Walking Calf Raise",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "low"
+        },
+        {
+          "name": "Split Squat (Dumbbell)",
+          "sets": 3,
+          "reps": 8,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Uneven Weighted Walk",
+          "sets": 3,
+          "reps": null,
+          "kneeLoad": "low"
+        }
+      ]
+    },
+    {
+      "id": "084ed685-d59f-59e1-b515-968d287a3104",
+      "name": "Plyo",
+      "exercises": [
+        {
+          "name": "Box Jump",
+          "sets": 3,
+          "reps": 5,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Front/Back Broad Jump",
+          "sets": 3,
+          "reps": 5,
+          "kneeLoad": "high"
+        },
+        {
+          "name": "Star Pattern Lunge",
+          "sets": 3,
+          "reps": null,
+          "kneeLoad": "high"
         }
       ]
     }
